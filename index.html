@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubMetro — Underwater Metro System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT VARIABLES — THEME SYSTEM
+   ============================================================ */
+:root {
+  --bg-body: #0c0a08;
+  --bg-poster: rgba(18, 14, 10, 0.92);
+  --bg-card: rgba(255, 255, 255, 0.03);
+  --bg-control: rgba(12, 10, 8, 0.75);
+  --bg-footer: rgba(18, 14, 10, 0.95);
+  --text-primary: #f5f0e6;
+  --text-secondary: #d4c4a8;
+  --text-muted: #8a7a66;
+  --gold: #d4af37;
+  --gold-light: #f0d060;
+  --gold-dim: rgba(212, 175, 55, 0.10);
+  --gold-glow: rgba(212, 175, 55, 0.15);
+  --border: rgba(212, 175, 55, 0.08);
+  --shadow: 0 20px 60px rgba(0,0,0,0.8);
+  --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --radius: 14px;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-ar: 'Space Grotesk', 'Inter', sans-serif;
+  --max-width: 1280px;
+}
+body.day-mode {
+  --bg-body: #f0ece4;
+  --bg-poster: rgba(255, 250, 240, 0.96);
+  --bg-card: rgba(0, 0, 0, 0.02);
+  --bg-control: rgba(247, 241, 230, 0.85);
+  --bg-footer: rgba(247, 241, 230, 0.95);
+  --text-primary: #2c2416;
+  --text-secondary: #5a4a32;
+  --text-muted: #8a7a66;
+  --gold: #b8962e;
+  --gold-light: #d4af37;
+  --gold-dim: rgba(180, 140, 60, 0.15);
+  --gold-glow: rgba(180, 140, 60, 0.08);
+  --border: rgba(180, 140, 60, 0.12);
+  --shadow: 0 20px 60px rgba(0,0,0,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg-body);
+  color: var(--text-primary);
+  line-height:1.6;
+  transition: background var(--transition), color var(--transition);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ============================================================
+   NAVIGATION PANEL
+   ============================================================ */
+.nav-panel {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: var(--bg-control);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition), border var(--transition);
+  padding: 8px 0;
+}
+
+.nav-panel-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.nav-panel .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nav-panel .divider { width:1px; height:24px; background:var(--border); margin:0 4px; flex-shrink:0; }
+.nav-panel .btn {
+  background:transparent; border:none; color:var(--text-muted);
+  padding:6px 10px; border-radius:30px; font-size:0.7rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s; font-family:inherit;
+  display:flex; align-items:center; gap:4px; white-space:nowrap;
+  text-decoration: none;
+}
+.nav-panel .btn:hover { color:var(--text-primary); background:var(--gold-dim); }
+.nav-panel .btn.active { color:var(--gold); background:var(--gold-dim); }
+.nav-panel .btn .icon { font-size:0.85rem; }
+.nav-panel .btn-theme { font-size:0.85rem; padding:6px 12px; }
+
+.back-btn {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.back-btn:hover {
+    background: var(--gold);
+    color: #0c0a08;
+    transform: scale(1.04);
+}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.poster-wrapper {
+  display: flex;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  gap: 0;
+  padding: 20px 0 0;
+  min-height: calc(100vh - 60px);
+  position: relative;
+}
+
+.poster-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 24px 0 24px;
+  background: var(--bg-poster);
+  border-radius: 24px 0 0 0;
+  box-shadow: var(--shadow);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+
+/* ============================================================
+   PRODUCT-SPECIFIC STYLES
+   ============================================================ */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0 20px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+.breadcrumb a {
+    color: var(--gold);
+    text-decoration: none;
+    transition: 0.2s;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb .separator { color: var(--text-muted); }
+.breadcrumb .current { color: var(--text-secondary); }
+
+.product-hero {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 48px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+.product-hero:hover { border-color: var(--gold-dim); }
+.product-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--gold-dim), transparent 70%);
+    border-radius: 50%;
+    opacity: 0.3;
+    pointer-events: none;
+}
+.product-hero .product-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #0c0a08;
+    padding: 4px 18px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+}
+.product-hero .product-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    color: var(--text-primary);
+    position: relative;
+    z-index: 1;
+}
+.product-hero .product-title .gold { color: var(--gold); }
+.product-hero .product-subtitle {
+    font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+}
+.product-hero .product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+}
+.product-hero .product-meta span {
+    background: var(--gold-dim);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.product-description {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    transition: all 0.3s;
+}
+.product-description:hover { border-color: var(--gold-dim); }
+.product-description h3 {
+    color: var(--gold);
+    font-size: 1rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.product-description h3 i { color: var(--gold); font-size: 1.1rem; }
+.product-description p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+}
+.product-description ul {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    padding-left: 24px;
+    font-size: 0.9rem;
+}
+.product-description ul li { margin-bottom: 4px; list-style: none; }
+.product-description ul li::before { content: '▸ '; color: var(--gold); }
+.product-description .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+.product-description .features-grid .feature-item {
+    background: var(--gold-dim);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+.product-description .features-grid .feature-item:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+}
+
+.product-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.product-sidebar .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    transition: all 0.3s;
+}
+.product-sidebar .info-card:hover { border-color: var(--gold-dim); }
+.product-sidebar .info-card h4 {
+    color: var(--gold);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.product-sidebar .info-card h4 i { font-size: 0.9rem; }
+.product-sidebar .info-card .spec {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+.product-sidebar .info-card .spec:last-child { border-bottom: none; }
+.product-sidebar .info-card .spec .label { color: var(--text-muted); }
+.product-sidebar .info-card .spec .value { color: var(--text-primary); font-weight: 600; }
+
+.product-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+.product-actions .btn-primary,
+.product-actions .btn-secondary {
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+    font-size: 0.8rem;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+.product-actions .btn-primary {
+    background: var(--gold);
+    color: #0c0a08;
+}
+.product-actions .btn-primary:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+}
+.product-actions .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+.product-actions .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.product-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+.product-gallery .gallery-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--text-muted);
+    transition: all 0.3s;
+    cursor: default;
+}
+.product-gallery .gallery-item:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    background: var(--gold-dim);
+}
+.product-gallery .gallery-item .gallery-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 4px;
+}
+
+.product-bottom-nav {
+    display: flex;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+.product-bottom-nav a {
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.product-bottom-nav .btn-primary {
+    background: var(--gold);
+    color: #0c0a08;
+}
+.product-bottom-nav .btn-primary:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+}
+.product-bottom-nav .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+.product-bottom-nav .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer-map-widget {
+  background:var(--bg-footer);
+  border-top:1px solid var(--border);
+  padding:24px 28px 20px;
+  border-radius:0 0 20px 20px;
+  margin-top:0;
+  transition:background var(--transition);
+}
+.footer-map-widget .footer-grid {
+  display:grid;
+  grid-template-columns:1.2fr 1.8fr 1.2fr;
+  gap:30px;
+  align-items:start;
+}
+.footer-map-widget .footer-col h4 {
+  font-size:0.7rem;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  color:var(--gold);
+  margin-bottom:12px;
+}
+.footer-map-widget .footer-col p,
+.footer-map-widget .footer-col a {
+  font-size:0.8rem;
+  color:var(--text-secondary);
+  line-height:1.8;
+}
+.footer-map-widget .footer-col a { color:var(--gold); text-decoration:none; }
+.footer-map-widget .footer-col a:hover { text-decoration:underline; }
+.footer-map-widget .footer-col .social-icons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:8px;
+}
+.footer-map-widget .footer-col .social-icons a {
+  color:var(--text-muted);
+  font-size:1rem;
+  transition:0.2s;
+  width:32px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+}
+.footer-map-widget .footer-col .social-icons a:hover {
+  color:var(--gold);
+  border-color:var(--gold);
+  transform:scale(1.08);
+}
+.footer-map-widget .footer-col .mini-map {
+  position:relative;
+  border-radius:10px;
+  overflow:hidden;
+  height:140px;
+  border:1px solid var(--border);
+}
+.footer-map-widget .footer-col .mini-map iframe {
+  width:100%;
+  height:100%;
+  border:none;
+}
+.footer-map-widget .footer-col .status-badge {
+  display:inline-block;
+  padding:3px 14px;
+  border-radius:20px;
+  font-size:0.6rem;
+  background:var(--gold-dim);
+  color:var(--gold);
+  border:1px solid var(--gold-dim);
+  margin-top:6px;
+}
+.footer-map-widget .footer-bottom {
+  border-top:1px solid var(--border);
+  margin-top:16px;
+  padding-top:14px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  font-size:0.7rem;
+  color:var(--text-muted);
+}
+.footer-map-widget .footer-bottom .footer-links {
+  display:flex;
+  gap:16px;
+}
+.footer-map-widget .footer-bottom .footer-links a {
+  color:var(--text-muted);
+  text-decoration:none;
+  font-size:0.7rem;
+  transition:0.2s;
+}
+.footer-map-widget .footer-bottom .footer-links a:hover {
+  color:var(--gold);
+  text-decoration:underline;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1100px) {
+  .product-grid { grid-template-columns:1fr; }
+  .footer-map-widget .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:880px) {
+  .poster-main { padding:0 12px; }
+  .product-hero { padding:28px 24px; }
+  .product-hero .product-title { font-size:1.6rem; }
+  .product-description { padding:20px 20px; }
+  .product-description .features-grid { grid-template-columns:1fr; }
+  .product-gallery { grid-template-columns:1fr 1fr; }
+  .nav-panel .btn .label { display:none; }
+  .nav-panel .divider.hide-mobile { display:none; }
+}
+@media (max-width:768px) {
+  .poster-main { padding:0 8px; }
+  .nav-panel-inner { padding:0 12px; gap:4px 6px; }
+  .nav-panel .btn { font-size:0.6rem; padding:4px 6px; }
+  .nav-panel .btn .icon { font-size:0.7rem; }
+  .product-hero { padding:20px 16px; }
+  .product-hero .product-title { font-size:1.3rem; }
+  .product-hero .product-meta span { font-size:0.6rem; padding:3px 10px; }
+  .product-sidebar .info-card { padding:16px 18px; }
+  .product-gallery { grid-template-columns:1fr 1fr; gap:10px; }
+  .product-bottom-nav a { padding:8px 16px; font-size:0.7rem; }
+  .footer-map-widget .footer-grid { grid-template-columns:1fr; gap:20px; }
+  .footer-map-widget { padding:16px; }
+}
+@media (max-width:480px) {
+  .product-gallery { grid-template-columns:1fr; }
+  .product-hero { padding:16px 12px; }
+  .product-hero .product-title { font-size:1.1rem; }
+  .product-description { padding:14px 14px; }
+  .product-description h3 { font-size:0.9rem; }
+  .product-description p { font-size:0.8rem; }
+  .product-description ul { font-size:0.8rem; }
+  .product-sidebar .info-card .spec { font-size:0.75rem; }
+  .product-actions .btn-primary,
+  .product-actions .btn-secondary { padding:8px 16px; font-size:0.7rem; }
+  .product-bottom-nav { flex-direction:column; }
+  .product-bottom-nav a { justify-content:center; }
+  .footer-map-widget .footer-bottom { flex-direction:column; align-items:center; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION PANEL
+     ============================================================ -->
+<div class="nav-panel" id="navPanel">
+  <div class="nav-panel-inner">
+    <div class="group lang-group">
+      <button class="btn active" data-lang="en"><span class="icon">🇬🇧</span><span class="label">EN</span></button>
+      <button class="btn" data-lang="ru"><span class="icon">🇷🇺</span><span class="label">RU</span></button>
+      <button class="btn" data-lang="uk"><span class="icon">🇺🇦</span><span class="label">UK</span></button>
+      <button class="btn" data-lang="sr"><span class="icon">🇷🇸</span><span class="label">SR</span></button>
+      <button class="btn" data-lang="ar"><span class="icon">🇸🇦</span><span class="label">AR</span></button>
+      <button class="btn" data-lang="zh"><span class="icon">🇨🇳</span><span class="label">ZH</span></button>
+      <button class="btn" data-lang="ko"><span class="icon">🇰🇷</span><span class="label">KO</span></button>
+      <button class="btn" data-lang="ja"><span class="icon">🇯🇵</span><span class="label">JA</span></button>
+      <button class="btn" data-lang="hi"><span class="icon">🇮🇳</span><span class="label">HI</span></button>
+      <button class="btn" data-lang="pt"><span class="icon">🇵🇹</span><span class="label">PT</span></button>
+      <button class="btn" data-lang="de"><span class="icon">🇩🇪</span><span class="label">DE</span></button>
+      <button class="btn" data-lang="fr"><span class="icon">🇫🇷</span><span class="label">FR</span></button>
+      <button class="btn" data-lang="both"><span class="icon">🌐</span><span class="label">BOTH</span></button>
+    </div>
+    <div class="divider hide-mobile"></div>
+    <div class="group">
+      <a href="https://bureau-eau.vercel.app/" class="btn back-btn">
+        <i class="fas fa-arrow-left"></i><span class="label"> Back to Home</span>
+      </a>
+      <button class="btn btn-theme" id="themeToggle"><i class="fas fa-moon"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<div class="poster-wrapper">
+  <div class="poster-main">
+
+    <!-- ХЛЕБНЫЕ КРОШКИ -->
+    <div class="breadcrumb">
+      <a href="https://bureau-eau.vercel.app/"><i class="fas fa-home"></i> Home</a>
+      <span class="separator">›</span>
+      <a href="#">Infrastructure</a>
+      <span class="separator">›</span>
+      <span class="current" id="breadcrumbProduct">SubMetro</span>
+    </div>
+
+    <!-- ГЕРОЙ ПРОДУКТА -->
+    <div class="product-hero" id="productHero">
+      <div class="product-badge" id="productBadge">🚇 Next-Gen Transit</div>
+      <h1 class="product-title" id="productTitle">SubMetro <span class="gold">Underwater</span></h1>
+      <p class="product-subtitle" id="productSubtitle">A fully sealed high-speed metro network beneath rivers, lakes, and seas — connecting coasts, islands, and floating cities.</p>
+      <div class="product-meta" id="productMeta">
+        <span>📍 Global Waters</span>
+        <span>📅 Status: R&D · Prototyping</span>
+        <span>🏷️ Category: Marine Infrastructure</span>
+      </div>
+    </div>
+
+    <!-- ОСНОВНАЯ СЕТКА -->
+    <div class="product-grid">
+      <div class="product-description">
+        <h3><i class="fas fa-info-circle"></i> <span id="descTitle">Concept Overview</span></h3>
+        <p id="descText1"><strong>SubMetro</strong> is a groundbreaking high-speed transit system consisting of a fully sealed network of tunnels and stations laid beneath water. Tunnels run under riverbeds, lake floors, coastal shelves, and shallow open seas — enabling direct, weather-independent connections between coastal cities, islands, archipelagos, and future floating territories.</p>
+        <p id="descText2">Unlike bridges and ferries — which are vulnerable to weather, shipping traffic, and ice — SubMetro operates 24/7 in any condition. The system is designed as a true underwater metro: frequent stations, short headways, high capacity, and seamless integration with urban and interregional transport networks.</p>
+
+        <h3 style="margin-top: 24px;"><i class="fas fa-list-check"></i> <span id="featuresTitle">Key Advantages</span></h3>
+        <div class="features-grid" id="featuresGrid">
+          <div class="feature-item">🌊 Weather-independent 24/7</div>
+          <div class="feature-item">⚡ High capacity & short intervals</div>
+          <div class="feature-item">🏗️ No surface visual impact</div>
+          <div class="feature-item">🔒 Multi-layer safety systems</div>
+          <div class="feature-item">🌱 Minimal ecosystem disruption</div>
+          <div class="feature-item">🚢 Shipping lanes remain free</div>
+        </div>
+
+        <h3 style="margin-top: 24px;"><i class="fas fa-microchip"></i> <span id="techTitle">Engineering Highlights</span></h3>
+        <ul id="techList">
+          <li>📐 Multi-layer concrete & composite lining</li>
+          <li>⚡ Shield tunneling & immersed tube sections</li>
+          <li>📡 Automated train control with AI monitoring</li>
+          <li>🛡️ Segmented emergency isolation & evacuation</li>
+          <li>🔋 Autonomous life-support & backup systems</li>
+          <li>🧊 Seismic-resistant & anti-corrosion design</li>
+        </ul>
+      </div>
+
+      <div class="product-sidebar">
+        <div class="info-card">
+          <h4><i class="fas fa-chart-simple"></i> <span id="specsTitle">Specifications</span></h4>
+          <div class="spec"><span class="label" id="specStatus">Status</span><span class="value" id="specStatusValue">Advanced R&D</span></div>
+          <div class="spec"><span class="label" id="specSpeed">Max Speed</span><span class="value" id="specSpeedValue">160–200 km/h</span></div>
+          <div class="spec"><span class="label" id="specCapacity">Capacity</span><span class="value" id="specCapacityValue">40k+ pax/h per line</span></div>
+          <div class="spec"><span class="label" id="specRange">Depth</span><span class="value" id="specRangeValue">10–60 m below bed</span></div>
+          <div class="spec"><span class="label" id="specEnergy">Energy</span><span class="value" id="specEnergyValue">Electric · Regenerative</span></div>
+        </div>
+
+        <div class="info-card">
+          <h4><i class="fas fa-users"></i> <span id="teamTitle">Core Team</span></h4>
+          <div class="spec"><span class="label">Lead Engineer</span><span class="value">Dr. A. Marinov</span></div>
+          <div class="spec"><span class="label">Architect</span><span class="value">E. Vasiliev</span></div>
+          <div class="spec"><span class="label">Hydrodynamics</span><span class="value">Prof. S. Tanaka</span></div>
+          <div class="spec"><span class="label">Systems Director</span><span class="value">M. Petrova</span></div>
+        </div>
+
+        <div class="info-card">
+          <h4><i class="fas fa-handshake"></i> <span id="supportTitle">Partnership</span></h4>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;" id="supportText">Open for collaboration with municipalities, port authorities, and infrastructure investors.</p>
+          <div class="product-actions">
+            <button class="btn-primary" id="supportBtn">🤝 Inquire</button>
+            <button class="btn-secondary" id="contactBtn2">📧 Contact</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ГАЛЕРЕЯ -->
+    <div class="product-gallery">
+      <div class="gallery-item"><div style="text-align: center;"><i class="fas fa-water"></i><span class="gallery-label">Underwater Tunnel</span></div></div>
+      <div class="gallery-item"><div style="text-align: center;"><i class="fas fa-train-subway"></i><span class="gallery-label">SubMetro Train</span></div></div>
+      <div class="gallery-item"><div style="text-align: center;"><i class="fas fa-city"></i><span class="gallery-label">Island Station</span></div></div>
+    </div>
+
+    <!-- НАВИГАЦИЯ ВНИЗУ -->
+    <div class="product-bottom-nav">
+      <a href="https://bureau-eau.vercel.app/" class="btn-primary">
+        <i class="fas fa-arrow-left"></i> Back to Home
+      </a>
+      <a href="#" class="btn-secondary" id="shareBtn">
+        <i class="fas fa-share"></i> Share
+      </a>
+      <a href="#" class="btn-secondary" id="printBtn">
+        <i class="fas fa-print"></i> Print
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-map-widget">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>📍 Location</h4>
+          <p><strong style="color:var(--gold);">Le Bureau de la Civilisation de l'Eau™</strong></p>
+          <p>Radnička 2, Vranje</p>
+          <p>Republic of Serbia</p>
+          <p style="margin-top:4px;"><span class="status-badge">● Experimental Formation</span></p>
+          <p style="margin-top:6px;font-size:0.7rem;color:var(--text-muted);">📌 42.5324, 21.9141</p>
+        </div>
+        <div class="footer-col">
+          <h4>🗺️ Location Map</h4>
+          <div class="mini-map">
+            <iframe src="https://maps.google.com/maps?q=42.5324,21.9141&z=15&output=embed" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="https://www.google.com/maps?q=42.5324,21.9141" target="_blank" style="font-size:0.7rem;color:var(--gold);text-decoration:none;">
+              <i class="fas fa-external-link-alt"></i> Open in Google Maps
+            </a>
+            <a href="#" style="font-size:0.7rem;color:var(--gold);text-decoration:none;" id="planetBtn">
+              <i class="fas fa-globe-americas"></i> 3D Planet
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>🌐 Connect</h4>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-telegram"></i></a>
+            <a href="#"><i class="fab fa-x-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+          <div style="margin-top:12px;">
+            <p style="font-size:0.7rem;color:var(--text-muted);">✉ <a href="mailto:dracobeansociety@proton.me" style="color:var(--gold);text-decoration:none;">dracobeansociety@proton.me</a></p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Le Bureau de la Civilisation de l'Eau™. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Sitemap</a>
+        </div>
+        <span style="font-size:0.6rem;color:var(--text-muted);">Made in Vranje, Republic of Serbia</span>
+      </div>
+    </div>
+
+  </div><!-- /poster-main -->
+</div><!-- /poster-wrapper -->
+
+<script>
+// ================================================================
+// ТЕМА
+// ================================================================
+const themeBtn = document.getElementById('themeToggle');
+let darkMode = true;
+
+function toggleTheme() {
+    darkMode = !darkMode;
+    document.body.classList.toggle('day-mode', !darkMode);
+    themeBtn.innerHTML = darkMode ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+}
+
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+    darkMode = false;
+    document.body.classList.add('day-mode');
+    themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+}
+themeBtn.addEventListener('click', toggleTheme);
+
+// ================================================================
+// ЯЗЫК
+// ================================================================
+const langBtns = document.querySelectorAll('[data-lang]');
+let currentLang = localStorage.getItem('lang') || 'en';
+
+// Translation data
+const translations = {
+    en: {
+        breadcrumbProduct: 'SubMetro',
+        productBadge: '🚇 Next-Gen Transit',
+        productTitle: 'SubMetro Underwater',
+        productSubtitle: 'A fully sealed high-speed metro network beneath rivers, lakes, and seas — connecting coasts, islands, and floating cities.',
+        productMeta1: '📍 Global Waters',
+        productMeta2: '📅 Status: R&D · Prototyping',
+        productMeta3: '🏷️ Category: Marine Infrastructure',
+        descTitle: 'Concept Overview',
+        descText1: '<strong>SubMetro</strong> is a groundbreaking high-speed transit system consisting of a fully sealed network of tunnels and stations laid beneath water. Tunnels run under riverbeds, lake floors, coastal shelves, and shallow open seas — enabling direct, weather-independent connections between coastal cities, islands, archipelagos, and future floating territories.',
+        descText2: 'Unlike bridges and ferries — which are vulnerable to weather, shipping traffic, and ice — SubMetro operates 24/7 in any condition. The system is designed as a true underwater metro: frequent stations, short headways, high capacity, and seamless integration with urban and interregional transport networks.',
+        featuresTitle: 'Key Advantages',
+        feat1: '🌊 Weather-independent 24/7',
+        feat2: '⚡ High capacity & short intervals',
+        feat3: '🏗️ No surface visual impact',
+        feat4: '🔒 Multi-layer safety systems',
+        feat5: '🌱 Minimal ecosystem disruption',
+        feat6: '🚢 Shipping lanes remain free',
+        techTitle: 'Engineering Highlights',
+        tech1: '📐 Multi-layer concrete & composite lining',
+        tech2: '⚡ Shield tunneling & immersed tube sections',
+        tech3: '📡 Automated train control with AI monitoring',
+        tech4: '🛡️ Segmented emergency isolation & evacuation',
+        tech5: '🔋 Autonomous life-support & backup systems',
+        tech6: '🧊 Seismic-resistant & anti-corrosion design',
+        specsTitle: 'Specifications',
+        specStatus: 'Status',
+        specStatusValue: 'Advanced R&D',
+        specSpeed: 'Max Speed',
+        specSpeedValue: '160–200 km/h',
+        specCapacity: 'Capacity',
+        specCapacityValue: '40k+ pax/h per line',
+        specRange: 'Depth',
+        specRangeValue: '10–60 m below bed',
+        specEnergy: 'Energy',
+        specEnergyValue: 'Electric · Regenerative',
+        teamTitle: 'Core Team',
+        team1: 'Lead Engineer',
+        team1v: 'Dr. A. Marinov',
+        team2: 'Architect',
+        team2v: 'E. Vasiliev',
+        team3: 'Hydrodynamics',
+        team3v: 'Prof. S. Tanaka',
+        team4: 'Systems Director',
+        team4v: 'M. Petrova',
+        supportTitle: 'Partnership',
+        supportText: 'Open for collaboration with municipalities, port authorities, and infrastructure investors.'
+    },
+    ru: {
+        breadcrumbProduct: 'SubMetro',
+        productBadge: '🚇 Транспорт будущего',
+        productTitle: 'SubMetro Подводный',
+        productSubtitle: 'Полностью герметичная высокоскоростная сеть метро под реками, озёрами и морями — соединяет побережья, острова и плавучие города.',
+        productMeta1: '📍 Мировые воды',
+        productMeta2: '📅 Статус: НИОКР · Прототипирование',
+        productMeta3: '🏷️ Категория: Морская инфраструктура',
+        descTitle: 'Обзор концепции',
+        descText1: '<strong>SubMetro</strong> — это революционная высокоскоростная транспортная система, состоящая из полностью герметичной сети тоннелей и станций, проложенных под водой. Тоннели проходят под руслами рек, дном озёр, прибрежными шельфами и мелководными открытыми морями — обеспечивая прямые, независящие от погоды связи между прибрежными городами, островами, архипелагами и будущими плавучими территориями.',
+        descText2: 'В отличие от мостов и паромов, уязвимых для погоды, судоходства и льда, SubMetro работает круглосуточно в любых условиях. Система спроектирована как настоящий подводный метрополитен: частые станции, короткие интервалы, высокая пропускная способность и бесшовная интеграция с городскими и межрегиональными транспортными сетями.',
+        featuresTitle: 'Ключевые преимущества',
+        feat1: '🌊 Независимость от погоды 24/7',
+        feat2: '⚡ Высокая пропускная способность',
+        feat3: '🏗️ Отсутствие наземного воздействия',
+        feat4: '🔒 Многоуровневые системы безопасности',
+        feat5: '🌱 Минимальное воздействие на экосистему',
+        feat6: '🚢 Судоходные пути свободны',
+        techTitle: 'Инженерные особенности',
+        tech1: '📐 Многослойная бетонная и композитная облицовка',
+        tech2: '⚡ Щитовая проходка и погружные секции',
+        tech3: '📡 Автоматизированное управление с ИИ-мониторингом',
+        tech4: '🛡️ Сегментированная аварийная изоляция и эвакуация',
+        tech5: '🔋 Автономные системы жизнеобеспечения',
+        tech6: '🧊 Сейсмостойкая и антикоррозионная конструкция',
+        specsTitle: 'Характеристики',
+        specStatus: 'Статус',
+        specStatusValue: 'Передовые НИОКР',
+        specSpeed: 'Макс. скорость',
+        specSpeedValue: '160–200 км/ч',
+        specCapacity: 'Пропускная способность',
+        specCapacityValue: '40k+ пасс/ч на линии',
+        specRange: 'Глубина',
+        specRangeValue: '10–60 м ниже дна',
+        specEnergy: 'Энергия',
+        specEnergyValue: 'Электрическая · Регенеративная',
+        teamTitle: 'Команда',
+        team1: 'Главный инженер',
+        team1v: 'Д-р А. Маринов',
+        team2: 'Архитектор',
+        team2v: 'Е. Васильев',
+        team3: 'Гидродинамика',
+        team3v: 'Проф. С. Танака',
+        team4: 'Директор систем',
+        team4v: 'М. Петрова',
+        supportTitle: 'Партнёрство',
+        supportText: 'Открыты к сотрудничеству с муниципалитетами, портовыми властями и инфраструктурными инвесторами.'
+    }
+};
+
+// Helper to update content
+function setContent(lang) {
+    const t = translations[lang] || translations.en;
+    document.getElementById('breadcrumbProduct').textContent = t.breadcrumbProduct;
+    document.getElementById('productBadge').textContent = t.productBadge;
+    document.getElementById('productTitle').innerHTML = t.productTitle;
+    document.getElementById('productSubtitle').textContent = t.productSubtitle;
+    
+    const meta = document.getElementById('productMeta');
+    meta.innerHTML = `<span>${t.productMeta1}</span><span>${t.productMeta2}</span><span>${t.productMeta3}</span>`;
+    
+    document.getElementById('descTitle').textContent = t.descTitle;
+    document.getElementById('descText1').innerHTML = t.descText1;
+    document.getElementById('descText2').innerHTML = t.descText2;
+    
+    document.getElementById('featuresTitle').textContent = t.featuresTitle;
+    const featItems = document.querySelectorAll('#featuresGrid .feature-item');
+    if (featItems.length >= 6) {
+        featItems[0].textContent = t.feat1;
+        featItems[1].textContent = t.feat2;
+        featItems[2].textContent = t.feat3;
+        featItems[3].textContent = t.feat4;
+        featItems[4].textContent = t.feat5;
+        featItems[5].textContent = t.feat6;
+    }
+    
+    document.getElementById('techTitle').textContent = t.techTitle;
+    const techItems = document.querySelectorAll('#techList li');
+    if (techItems.length >= 6) {
+        techItems[0].textContent = t.tech1;
+        techItems[1].textContent = t.tech2;
+        techItems[2].textContent = t.tech3;
+        techItems[3].textContent = t.tech4;
+        techItems[4].textContent = t.tech5;
+        techItems[5].textContent = t.tech6;
+    }
+    
+    document.getElementById('specsTitle').textContent = t.specsTitle;
+    document.getElementById('specStatus').textContent = t.specStatus;
+    document.getElementById('specStatusValue').textContent = t.specStatusValue;
+    document.getElementById('specSpeed').textContent = t.specSpeed;
+    document.getElementById('specSpeedValue').textContent = t.specSpeedValue;
+    document.getElementById('specCapacity').textContent = t.specCapacity;
+    document.getElementById('specCapacityValue').textContent = t.specCapacityValue;
+    document.getElementById('specRange').textContent = t.specRange;
+    document.getElementById('specRangeValue').textContent = t.specRangeValue;
+    document.getElementById('specEnergy').textContent = t.specEnergy;
+    document.getElementById('specEnergyValue').textContent = t.specEnergyValue;
+    
+    document.getElementById('teamTitle').textContent = t.teamTitle;
+    const teamSpecs = document.querySelectorAll('.info-card .spec');
+    // Team specs are at indices 5,6,7,8 in the second info-card
+    const allSpecs = document.querySelectorAll('.product-sidebar .info-card .spec');
+    if (allSpecs.length >= 9) {
+        allSpecs[5].querySelector('.label').textContent = t.team1;
+        allSpecs[5].querySelector('.value').textContent = t.team1v;
+        allSpecs[6].querySelector('.label').textContent = t.team2;
+        allSpecs[6].querySelector('.value').textContent = t.team2v;
+        allSpecs[7].querySelector('.label').textContent = t.team3;
+        allSpecs[7].querySelector('.value').textContent = t.team3v;
+        allSpecs[8].querySelector('.label').textContent = t.team4;
+        allSpecs[8].querySelector('.value').textContent = t.team4v;
+    }
+    
+    document.getElementById('supportTitle').textContent = t.supportTitle;
+    document.getElementById('supportText').textContent = t.supportText;
+}
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.body.classList.remove('show-en', 'show-ar', 'show-both', 'ar');
+    if (lang === 'ar') {
+        document.body.classList.add('show-ar', 'ar');
+        document.documentElement.dir = 'rtl';
+    } else if (lang === 'both') {
+        document.body.classList.add('show-both');
+        document.documentElement.dir = 'ltr';
+    } else {
+        document.body.classList.add('show-en');
+        document.documentElement.dir = 'ltr';
+    }
+    langBtns.forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-lang="${lang}"]`)?.classList.add('active');
+    localStorage.setItem('lang', lang);
+    
+    // Apply translations
+    if (lang === 'en' || lang === 'ru') {
+        setContent(lang);
+    } else {
+        // Default to English for unsupported languages
+        setContent('en');
+    }
+}
+
+setLanguage(currentLang);
+langBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        setLanguage(btn.dataset.lang);
+    });
+});
+
+// ================================================================
+// КНОПКИ
+// ================================================================
+document.getElementById('supportBtn').addEventListener('click', () => {
+    alert('🤝 Thank you for your interest in SubMetro!');
+});
+
+document.getElementById('contactBtn2').addEventListener('click', () => {
+    alert('📧 Contact form will open here.');
+});
+
+document.getElementById('shareBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (navigator.share) {
+        navigator.share({
+            title: document.title,
+            url: window.location.href
+        });
+    } else {
+        alert('📋 Copy this URL to share: ' + window.location.href);
+    }
+});
+
+document.getElementById('printBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.print();
+});
+
+document.getElementById('planetBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    alert('🌍 3D Planet View\n\nInteractive 3D globe will be displayed here.\nCoordinates: 42.5324, 21.9141');
+});
+
+// ================================================================
+// ИНИЦИАЛИЗАЦИЯ
+// ================================================================
+console.log('✅ SubMetro product page loaded');
+console.log('📍 Le Bureau de la Civilisation de l\'Eau™');
+console.log('📌 Radnička 2, Vranje, Republic of Serbia');
+</script>
+
+</body>
+</html>
